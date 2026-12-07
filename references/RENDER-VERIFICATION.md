@@ -53,6 +53,10 @@ Get-NetTCPConnection -LocalPort 5173 -State Listen |
   ForEach-Object { (Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)").CommandLine }
 ```
 
+```bash
+lsof -nP -iTCP:5173 -sTCP:LISTEN   # macOS / Linux
+```
+
 ## 2. Bypass the data layer when the app cannot boot in a browser
 
 Apps built on a native bridge (Electron, Tauri) throw on IPC in a plain browser
@@ -60,7 +64,10 @@ and stall on their first screen, usually an error state. **Concluding "layout is
 fine" from that screen means you never saw the real UI.**
 
 Installing a stub global from the console and reloading **does not work** — the
-reload wipes it. Patch the source temporarily instead.
+reload wipes it. Patch the source temporarily instead. First check that each
+file you will patch has no uncommitted changes (`git diff --quiet -- <file>`);
+if it does, the user has work in it, and you must later remove your lines by
+hand instead of `git checkout`, which would discard their edits too.
 
 ```ts
 // skip the entry route
@@ -73,12 +80,7 @@ export async function listItems(): Promise<Item[]> {
 }
 ```
 
-**Always tag it `TEMP-DIAG`.** Revert when finished.
-
-```bash
-git checkout src/lib/stores.ts src/lib/commands.ts
-grep -rn "TEMP-DIAG" src/    # must be 0
-```
+**Always tag it `TEMP-DIAG`.** Revert when finished (§6).
 
 **Measuring with an empty list is meaningless.** Overflow usually needs content.
 Put deliberately long strings in the mock.
@@ -91,10 +93,22 @@ effective width under display scaling (a 1200-logical window is 960 CSS px at
 
 ```js
 const de = document.documentElement;
+// Past the right edge on purpose: inside its own scroll/clip container
+// (wide tables, carousels) or in a fixed layer (closed off-canvas drawers).
+// html/body are not counted as containers: overflow-x:hidden there hides a
+// real bug by clipping content.
+const contained = el => {
+  for (let p = el; p && p !== document.body; p = p.parentElement) {
+    const s = getComputedStyle(p);
+    if (s.position === 'fixed') return true;
+    if (p !== el && s.overflowX !== 'visible') return true;
+  }
+  return false;
+};
 const off = [];
-for (const el of document.querySelectorAll('*')) {
+for (const el of document.body.querySelectorAll('*')) {
   const r = el.getBoundingClientRect();
-  if (r.right > de.clientWidth + 0.5) off.push({
+  if (r.right > de.clientWidth + 0.5 && !contained(el)) off.push({
     tag: el.tagName.toLowerCase(),
     cls: (el.getAttribute('class') || '').slice(0, 90),
     left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width)
@@ -105,7 +119,10 @@ for (const el of document.querySelectorAll('*')) {
    offenders: off.slice(0, 10) })
 ```
 
-`overflow: 0` and `count: 0` passes.
+`overflow: 0` and `count: 0` passes. `count > 0` with `overflow: 0` means
+content is cut off by an `overflow-x: hidden` on html or body.
+Without the `contained` filter a correct page with a scrolling table fails this
+check, which is exactly the invented problem failure mode 1 warns about.
 
 ## 4. Confirm classes actually apply
 
@@ -157,8 +174,8 @@ silently.
 ## 6. Clean up
 
 ```bash
-git checkout <the files you patched>
-grep -rn "TEMP-DIAG" src/
+git checkout -- <patched files that were clean before you started>
+grep -rn "TEMP-DIAG" src/    # must be 0; remove the rest by hand
 ```
 
 Reset any viewport emulation you enabled.
