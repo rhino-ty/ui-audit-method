@@ -42,10 +42,10 @@ the metric does not belong.
 
 | Metric | Command | Why it matters here | <audit date> | Now |
 |---|---|---|---|---|
-| <radius kinds> | `grep -rhoE "rounded(-[a-z0-9]+)?" ... \| sort -u \| wc -l` | <same tier differs per file, reads as improvised> | <5> | <3> |
+| <radius kinds> | `grep -rhoE "rounded(-[a-z0-9]+)*" ... \| sort -u \| wc -l` | <same tier differs per file, reads as improvised> | <5> | <3> |
 | <`transition-all`> | `grep -rn "transition-all" ...` | <drags layout properties, drops frames> | <12> | <0> |
 | <hardcoded colors> | `grep -rn "#[0-9a-fA-F]\{3,8\}\b" ...` | <drifts from tokens> | <2> | <0> |
-| <arbitrary font sizes> | `grep -rn "text-\[[0-9]*px\]" ...` | <off-scale values scatter> | <7> | <0> |
+| <arbitrary font sizes> | `grep -rn "text-\[[0-9.]*px\]" ...` | <off-scale values scatter> | <7> | <0> |
 
 **The "Now" column is the regression line.** Anything moving backward from it is
 a regression.

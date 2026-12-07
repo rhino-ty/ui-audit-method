@@ -48,7 +48,9 @@ for e in svelte vue jsx tsx astro html css scss; do
 done
 ```
 
-아래 예시는 `*.svelte`다. 결과에 맞춰 `--include`를 바꿔 쓴다.
+아래 예시는 `src`를 `--include='*.svelte'`로 훑는다. 결과에 맞춰 둘 다 바꿔 쓴다.
+glob은 따옴표로 감싼다. 따옴표가 없으면 zsh(macOS 기본 셸)가 `no matches found`로
+멈추고, `wc -l`에 물려 있으면 그 실패가 `0`으로 찍힌다.
 
 ## 2. 세는 법 — 그리고 세 가지 함정
 
@@ -59,7 +61,7 @@ done
 크기·형태로 필터를 걸면 같은 문제의 다른 형태를 통째로 놓친다.
 
 ```bash
-grep -rn "text-[45]xl" src --include=*.svelte    # 큰 것만 → 9건
+grep -rn "text-[45]xl" src --include='*.svelte'    # 큰 것만 → 9건
 # 전수 조사 → 85건. 버튼 레이블과 상태 표시에 박힌 것이 전부 빠져 있었다
 ```
 
@@ -68,18 +70,18 @@ grep -rn "text-[45]xl" src --include=*.svelte    # 큰 것만 → 9건
 ### 함정 2 — 정규식이 템플릿 문법을 먹는다
 
 ```bash
-grep -rn "#[0-9a-fA-F]\{3,8\}"    src --include=*.svelte   # 14건 (오탐)
-grep -rn "#[0-9a-fA-F]\{3,8\}\b"  src --include=*.svelte   # 2건 (실제)
+grep -rn "#[0-9a-fA-F]\{3,8\}"    src --include='*.svelte'   # 14건 (오탐)
+grep -rn "#[0-9a-fA-F]\{3,8\}\b"  src --include='*.svelte'   # 2건 (실제)
 ```
 
-`\b`가 없으면 Svelte의 `{#each}`가 `#eac`로 걸린다. Vue의 `#default`,
-JSX의 `#region` 주석도 같은 방식으로 샌다. **경계를 명시하라.**
+`\b`가 없으면 Svelte의 `{#each}`가 `#eac`로, Vue의 `#default` 슬롯이 `#defa`로
+걸린다. **경계를 명시하라.**
 
 ### 함정 3 — 정상인 것까지 긁는다
 
 ```bash
-grep -rn "\[[0-9]*px\]"       src --include=*.svelte   # 11건 — 레이아웃 치수 포함
-grep -rn "text-\[[0-9]*px\]"  src --include=*.svelte   # 7건 — 폰트만
+grep -rn "\[[0-9.]*px\]"      src --include='*.svelte'   # 11건 — 레이아웃 치수 포함
+grep -rn "text-\[[0-9.]*px\]" src --include='*.svelte'   # 7건 — 폰트만
 ```
 
 `w-[260px]` 같은 치수는 고정 크기 앱에서 정상이다. **무엇이 정상인지 모르면
@@ -88,20 +90,23 @@ grep -rn "text-\[[0-9]*px\]"  src --include=*.svelte   # 7건 — 폰트만
 ### 옵션 접미사를 놓치지 않기
 
 ```bash
-grep -rho  "rounded-[a-z0-9]*"      src --include=*.svelte | sort -u   # 4종
-grep -rhoE "rounded(-[a-z0-9]+)?"   src --include=*.svelte | sort -u   # 5종
+grep -rho  "rounded-[a-z0-9]*"      src --include='*.svelte' | sort -u   # 4종
+grep -rhoE "rounded(-[a-z0-9]+)*"   src --include='*.svelte' | sort -u   # 5종
 ```
 
-접미사 없는 형태(`rounded`, `border`, `shadow`)를 잡으려면 `-E`와 `?`가 필요하다.
+접미사 없는 형태(`rounded`, `border`, `shadow`)를 잡으려면 `-E`와 선택 그룹이 필요하다.
+그룹은 `?`가 아니라 `*`로 반복한다. `?`는 `rounded-t-lg`를 `rounded-t`로 자른다.
 
 ### 투명도·수식어 변형을 합산하지 않기
 
 ```bash
-grep -rhoE "bg-accent/?[0-9]*" src --include=*.svelte | grep -c '^bg-accent$'
+grep -rhoE "[a-z0-9:-]*bg-accent[a-z0-9/-]*" src --include='*.svelte' | sort | uniq -c
 ```
 
-`bg-accent/80` 같은 변형까지 세면 21이 39가 된다. 호버 전용 클래스도 마찬가지다 —
-평상시 화면에 안 보이는 것을 노출량에 넣으면 과다로 오판한다.
+클래스 토큰을 통째로 뽑아 분포를 본다. `bg-accent/80` 같은 변형까지 `bg-accent`로
+세면 21이 39가 된다. 호버 전용 클래스도 마찬가지다 — 평상시 화면에 안 보이는 것을
+노출량에 넣으면 과다로 오판한다. `bg-accent/?[0-9]*` 같은 패턴으로는 못 가른다.
+`hover:`를 떼고 `-foreground` 앞에서 멈춰서 둘 다 불투명 개수에 들어간다.
 
 ## 3. 렌더로 검증 (레이아웃·색이 걸릴 때만)
 

@@ -70,7 +70,9 @@ for e in svelte vue jsx tsx astro html css scss; do
 done
 ```
 
-Examples below use `*.svelte`. Adjust `--include` to match.
+Examples below scan `src` with `--include='*.svelte'`; adjust both. Keep the
+glob quoted: unquoted, zsh (the macOS default shell) aborts with
+`no matches found`, and piped into `wc -l` that abort prints `0`.
 
 ## 2. Counting — and five pitfalls
 
@@ -82,7 +84,7 @@ real use.**
 Filtering by size or shape silently drops other forms of the same problem.
 
 ```bash
-grep -rn "text-[45]xl" src --include=*.svelte    # large ones only -> 9
+grep -rn "text-[45]xl" src --include='*.svelte'    # large ones only -> 9
 # exhaustive scan -> 85. Everything embedded in button labels and status
 # badges was missing from the first number.
 ```
@@ -93,18 +95,18 @@ population.
 ### Pitfall 2 — the regex eats template syntax
 
 ```bash
-grep -rn "#[0-9a-fA-F]\{3,8\}"    src --include=*.svelte   # 14 (false)
-grep -rn "#[0-9a-fA-F]\{3,8\}\b"  src --include=*.svelte   # 2  (real)
+grep -rn "#[0-9a-fA-F]\{3,8\}"    src --include='*.svelte'   # 14 (false)
+grep -rn "#[0-9a-fA-F]\{3,8\}\b"  src --include='*.svelte'   # 2  (real)
 ```
 
-Without `\b`, Svelte's `{#each}` matches as `#eac`. Vue's `#default` and JSX
-`#region` comments leak the same way. **State the boundary.**
+Without `\b`, Svelte's `{#each}` matches as `#eac` and Vue's `#default` slot as
+`#defa`. **State the boundary.**
 
 ### Pitfall 3 — scraping values that are legitimate
 
 ```bash
-grep -rn "\[[0-9]*px\]"       src --include=*.svelte   # 11 — includes layout sizes
-grep -rn "text-\[[0-9]*px\]"  src --include=*.svelte   # 7  — fonts only
+grep -rn "\[[0-9.]*px\]"      src --include='*.svelte'   # 11 — includes layout sizes
+grep -rn "text-\[[0-9.]*px\]" src --include='*.svelte'   # 7  — fonts only
 ```
 
 `w-[260px]` is correct in a fixed-size app. **If you do not know what is normal
@@ -113,21 +115,25 @@ you are counting noise, not a metric.** Hence the baseline first.
 ### Pitfall 4 — missing the bare form
 
 ```bash
-grep -rho  "rounded-[a-z0-9]*"    src --include=*.svelte | sort -u   # 4 kinds
-grep -rhoE "rounded(-[a-z0-9]+)?" src --include=*.svelte | sort -u   # 5 kinds
+grep -rho  "rounded-[a-z0-9]*"    src --include='*.svelte' | sort -u   # 4 kinds
+grep -rhoE "rounded(-[a-z0-9]+)*" src --include='*.svelte' | sort -u   # 5 kinds
 ```
 
-Catching suffix-less forms (`rounded`, `border`, `shadow`) needs `-E` and `?`.
+Catching suffix-less forms (`rounded`, `border`, `shadow`) needs `-E` and an
+optional group. Repeat it with `*`, not `?`: `?` cuts `rounded-t-lg` to
+`rounded-t`.
 
 ### Pitfall 5 — summing modifier variants
 
 ```bash
-grep -rhoE "bg-accent/?[0-9]*" src --include=*.svelte | grep -c '^bg-accent$'
+grep -rhoE "[a-z0-9:-]*bg-accent[a-z0-9/-]*" src --include='*.svelte' | sort | uniq -c
 ```
 
-Counting `bg-accent/80` and friends turns 21 into 39. Hover-only classes are
-the same story — folding something invisible at rest into an exposure count
-manufactures an overuse finding.
+Extract whole class tokens and read the breakdown. Counting `bg-accent/80` and
+friends as `bg-accent` turns 21 into 39. Hover-only classes are the same story —
+folding something invisible at rest into an exposure count manufactures an
+overuse finding. A pattern like `bg-accent/?[0-9]*` cannot separate them: it
+strips `hover:` and stops before `-foreground`, so both land in the opaque count.
 
 ## 3. Verify by rendering (only when layout or color is in question)
 
