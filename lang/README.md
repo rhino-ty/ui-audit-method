@@ -8,7 +8,9 @@ procedure, and the baseline mechanism are identical — only the prose differs.
 - `en/` — implicit. The top-level `SKILL.md` **is** the English variant.
 - `ko/SKILL.md` — Korean prose.
 
-The `references/` documents are shared and English-only.
+The `references/` documents are shared and English-only. Paths in
+`ko/SKILL.md` are written relative to the skill root, because Option B copies
+the file there.
 
 ## Switching
 

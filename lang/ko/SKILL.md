@@ -28,7 +28,7 @@ description: UI 코드베이스를 인상이 아니라 숫자로 감사하는 �
 <프로젝트>/.claude/ui-baseline.md
 ```
 
-없으면 `../../references/BASELINE-TEMPLATE.md`를 복사해서 채운다. 담기는 것은 넷이다.
+없으면 `references/BASELINE-TEMPLATE.md`를 복사해서 채운다. 담기는 것은 넷이다.
 
 - **이 앱의 정체** — 웹인가 데스크탑인가, 뷰포트가 고정인가, 테마가 몇 개인가
 - **건드리면 안 되는 것** — 팔레트, 프레임워크 관례, 프로젝트 규칙이 정한 것
@@ -52,7 +52,7 @@ done
 glob은 따옴표로 감싼다. 따옴표가 없으면 zsh(macOS 기본 셸)가 `no matches found`로
 멈추고, `wc -l`에 물려 있으면 그 실패가 `0`으로 찍힌다.
 
-## 2. 세는 법 — 그리고 세 가지 함정
+## 2. 세는 법 — 그리고 다섯 가지 함정
 
 지표가 무엇이든 아래 함정은 똑같이 걸린다. **실제로 오측정이 나온 사례들이다.**
 
@@ -87,7 +87,7 @@ grep -rn "text-\[[0-9.]*px\]" src --include='*.svelte'   # 7건 — 폰트만
 `w-[260px]` 같은 치수는 고정 크기 앱에서 정상이다. **무엇이 정상인지 모르면
 지표가 아니라 소음을 센다.** 그래서 베이스라인이 먼저다.
 
-### 옵션 접미사를 놓치지 않기
+### 함정 4 — 접미사 없는 형태를 놓친다
 
 ```bash
 grep -rho  "rounded-[a-z0-9]*"      src --include='*.svelte' | sort -u   # 4종
@@ -97,7 +97,7 @@ grep -rhoE "rounded(-[a-z0-9]+)*"   src --include='*.svelte' | sort -u   # 5종
 접미사 없는 형태(`rounded`, `border`, `shadow`)를 잡으려면 `-E`와 선택 그룹이 필요하다.
 그룹은 `?`가 아니라 `*`로 반복한다. `?`는 `rounded-t-lg`를 `rounded-t`로 자른다.
 
-### 투명도·수식어 변형을 합산하지 않기
+### 함정 5 — 투명도·수식어 변형을 합산한다
 
 ```bash
 grep -rhoE "[a-z0-9:-]*bg-accent[a-z0-9/-]*" src --include='*.svelte' | sort | uniq -c
@@ -111,7 +111,7 @@ grep -rhoE "[a-z0-9:-]*bg-accent[a-z0-9/-]*" src --include='*.svelte' | sort | u
 ## 3. 렌더로 검증 (레이아웃·색이 걸릴 때만)
 
 클래스 이름만 세는 감사면 건너뛴다. 레이아웃이 의심되거나 색이 실제로
-적용되는지 확인해야 하면 `../../references/RENDER-VERIFICATION.md`를 따른다.
+적용되는지 확인해야 하면 `references/RENDER-VERIFICATION.md`를 따른다.
 
 거기 든 핵심 하나만 먼저 말하면 — **스크린샷을 근거로 레이아웃 버그를
 주장하지 마라.** OS 배율이 100%가 아닌 화면에서 창 크기대로 캡처하면 오른쪽이
