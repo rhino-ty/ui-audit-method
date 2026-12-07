@@ -20,11 +20,20 @@ trigger target.
 
 ### Option B — make it primary
 
+Run from the installed skill folder; pick the `cd` line that matches how you
+installed:
+
 ```bash
-cd ~/.claude/skills/ui-audit-method
-mkdir -p lang/en && mv SKILL.md lang/en/SKILL.md
+cd ~/.claude/skills/ui-audit-method     # global install (npx skills add ... -g)
+# cd .claude/skills/ui-audit-method     # project install, from the project root
+
+mkdir -p lang/en
+# Back up the English SKILL.md, unless it has already been swapped (safe to re-run).
+cmp -s SKILL.md lang/ko/SKILL.md || cp SKILL.md lang/en/SKILL.md
 cp lang/ko/SKILL.md SKILL.md
 ```
+
+To switch back, run `cp lang/en/SKILL.md SKILL.md` from the same folder.
 
 Keep the `name:` field in frontmatter unchanged — the skill is resolved by that
 name, not by filename.
