@@ -28,14 +28,17 @@ contains, and it is the part that survives being handed to someone else.
 ## Install
 
 ```bash
-npx skills add rhino-ty/ui-audit-method
+npx skills add rhino-ty/ui-audit-method -g   # all projects (~/.claude/skills)
+npx skills add rhino-ty/ui-audit-method      # this project only (.claude/skills)
 ```
 
 Then create the baseline in whatever project you want audited — the skill is
-half a tool without it:
+half a tool without it. From that project's root:
 
 ```bash
-cp ~/.claude/skills/ui-audit-method/references/BASELINE-TEMPLATE.md .claude/ui-baseline.md
+mkdir -p .claude
+cp ~/.claude/skills/ui-audit-method/references/BASELINE-TEMPLATE.md .claude/ui-baseline.md   # -g install
+# cp .claude/skills/ui-audit-method/references/BASELINE-TEMPLATE.md .claude/ui-baseline.md   # project install: use this line instead
 ```
 
 Fill in what your project counts and **why each metric matters there**. If you
