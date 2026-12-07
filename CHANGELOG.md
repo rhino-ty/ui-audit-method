@@ -10,6 +10,10 @@ not about what counts as good UI.
 
 ## [1.0.1] — 2026-12-07
 
+### Added
+
+- `.claude-plugin/plugin.json`, so the skill installs as a Claude Code plugin from the `rhino-ty/skills` marketplace.
+
 ### Changed
 
 - README install section lists both scopes:

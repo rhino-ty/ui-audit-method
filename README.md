@@ -32,6 +32,13 @@ npx skills add rhino-ty/ui-audit-method -g   # all projects (~/.claude/skills)
 npx skills add rhino-ty/ui-audit-method      # this project only (.claude/skills)
 ```
 
+Or as a Claude Code plugin, from the [rhino-ty/skills](https://github.com/rhino-ty/skills) marketplace:
+
+```
+/plugin marketplace add rhino-ty/skills
+/plugin install ui-audit-method@rhino-ty
+```
+
 Then create the baseline in whatever project you want audited — the skill is
 half a tool without it. From that project's root:
 
