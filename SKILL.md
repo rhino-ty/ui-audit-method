@@ -29,7 +29,7 @@ is not a finding. `rounded-xl, 25 occurrences` is.
 
 ## Two failure modes
 
-Read this before starting. There are only two ways this work goes wrong.
+Read this before starting.
 
 1. **Inventing problems.** Flagging clean metrics and manufacturing work.
    A metric sitting at zero is not a blank to fill — it is **a state to
@@ -172,7 +172,7 @@ worse**. A list of absolute numbers gives the reader nothing to judge.
 **Do not edit without approval.** Wait for an explicit "fix it".
 
 One category per commit. Radius work is radius only; transition work is
-transition only. Mixed commits cannot be reverted.
+transition only. A mixed commit cannot be reverted one category at a time.
 
 **Always check whether a blanket replacement is safe** — the same class often
 appears for different reasons. In one case 5 of 12 `transition-all` hits were

@@ -22,8 +22,8 @@ Most design-audit skills bundle two unrelated things: a method for measuring a
 codebase, and an opinion about what is ugly. The opinion does not travel — it is
 wrong somewhere else by construction. The method does.
 
-So this repo ships the method only. It is roughly 64% of what a full audit skill
-contains, and it is the part that survives being handed to someone else.
+So this repo ships the method only: the part that survives being handed to
+someone else.
 
 ## Install
 
