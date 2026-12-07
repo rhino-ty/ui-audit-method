@@ -59,6 +59,11 @@ Four things live there:
 
 Choosing metrics is the project's job. This skill supplies the counting.
 
+With no baseline, the first audit drafts one: keep the template's candidate
+rows that apply, fill both value columns with what you measured, write the
+"why" for each, and ask the user to strike rows with the report. An
+unconfirmed row is a candidate, not a regression line.
+
 ## 1. Establish what you are scanning
 
 Decide what the commands read before you run them. UI lives in different
