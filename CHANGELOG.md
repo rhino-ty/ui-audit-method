@@ -8,6 +8,19 @@ This skill deliberately contains no design opinions, so changes here are about
 the counting method, the verification procedure, and the baseline structure —
 not about what counts as good UI.
 
+## [1.0.1] — 2026-12-07
+
+### Changed
+
+- README install section lists both scopes:
+  `npx skills add rhino-ty/ui-audit-method -g` (all projects) and without
+  `-g` (this project only). The baseline copy command now has a line for
+  each scope and creates `.claude/` first.
+- `lang/README.md` Korean swap covers global and project installs and is safe
+  to re-run: the English `SKILL.md` is backed up only when it has not already
+  been swapped, so a second run no longer overwrites the backup with Korean.
+- LICENSE copyright holder reads `Taeyeon Yoon (rhino-ty)`.
+
 ## [1.0.0] — 2026-09-01
 
 ### Added
@@ -40,3 +53,6 @@ not about what counts as good UI.
 - The skill ships **method only**. The catalogue of what constitutes a design
   tell was deliberately excluded — it does not generalize across project types,
   and belongs in each project's baseline.
+
+[1.0.1]: https://github.com/rhino-ty/ui-audit-method/releases/tag/v1.0.1
+[1.0.0]: https://github.com/rhino-ty/ui-audit-method/releases/tag/v1.0.0
