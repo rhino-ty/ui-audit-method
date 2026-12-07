@@ -131,7 +131,7 @@ optional group. Repeat it with `*`, not `?`: `?` cuts `rounded-t-lg` to
 ### Pitfall 5 — summing modifier variants
 
 ```bash
-grep -rhoE "[a-z0-9:-]*bg-accent[a-z0-9/-]*" src --include='*.svelte' | sort | uniq -c
+grep -rhoE "[^[:space:]\"']*bg-accent[a-z0-9/-]*" src --include='*.svelte' | sort | uniq -c
 ```
 
 Extract whole class tokens and read the breakdown. Counting `bg-accent/80` and

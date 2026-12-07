@@ -104,7 +104,7 @@ grep -rhoE "rounded(-[a-z0-9]+)*"   src --include='*.svelte' | sort -u   # 5종
 ### 함정 5 — 투명도·수식어 변형을 합산한다
 
 ```bash
-grep -rhoE "[a-z0-9:-]*bg-accent[a-z0-9/-]*" src --include='*.svelte' | sort | uniq -c
+grep -rhoE "[^[:space:]\"']*bg-accent[a-z0-9/-]*" src --include='*.svelte' | sort | uniq -c
 ```
 
 클래스 토큰을 통째로 뽑아 분포를 본다. `bg-accent/80` 같은 변형까지 `bg-accent`로
