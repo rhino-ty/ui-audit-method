@@ -8,6 +8,32 @@ This skill deliberately contains no design opinions, so changes here are about
 the counting method, the verification procedure, and the baseline structure —
 not about what counts as good UI.
 
+## [1.0.2] — 2026-12-07
+
+### Fixed
+
+- Example commands quote their `--include` glob. Unquoted, zsh aborts with
+  `no matches found`, and piped into `wc -l` that prints a silent `0`.
+- Pitfall 5 extracts whole class tokens. The old `bg-accent/?[0-9]*` pattern
+  counted `hover:bg-accent` and `bg-accent-foreground` as opaque `bg-accent`.
+- Pitfall 4 repeats its optional group (`rounded-t-lg` was cut to `rounded-t`);
+  pitfall 3 allows decimal px; pitfall 2 no longer cites JSX `#region`, which
+  never matched.
+- The overflow script skips elements inside their own scroll/clip container or a
+  fixed layer. It used to fail a correct page with a scrolling table.
+- Reverting TEMP-DIAG patches no longer uses `git checkout` on files that held
+  uncommitted user work.
+- Korean variant: five pitfalls titled like the English file, and reference
+  paths that still resolve after the swap in `lang/README.md`.
+
+### Changed
+
+- With no baseline, the first audit drafts one from measured candidate rows and
+  the user strikes what does not apply.
+- `lsof` port check for macOS and Linux next to the PowerShell one.
+- Removed claims with no basis: "only two ways this goes wrong", "mixed commits
+  cannot be reverted", and README's "roughly 64%".
+
 ## [1.0.1] — 2026-12-07
 
 ### Added
@@ -58,5 +84,6 @@ not about what counts as good UI.
   tell was deliberately excluded — it does not generalize across project types,
   and belongs in each project's baseline.
 
+[1.0.2]: https://github.com/rhino-ty/ui-audit-method/releases/tag/v1.0.2
 [1.0.1]: https://github.com/rhino-ty/ui-audit-method/releases/tag/v1.0.1
 [1.0.0]: https://github.com/rhino-ty/ui-audit-method/releases/tag/v1.0.0

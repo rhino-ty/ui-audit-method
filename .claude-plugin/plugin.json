@@ -1,6 +1,6 @@
 {
   "name": "ui-audit-method",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Audit a UI codebase by measurement, not impression: counted pitfalls, render verification and a baseline that keeps verdicts settled.",
   "author": {
     "name": "Taeyeon Yoon",
